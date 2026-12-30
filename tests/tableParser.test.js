@@ -218,6 +218,72 @@ test("getSalaryRecords reads header-based salary expense rows", () => {
   assert.equal(formatDateTR(record.dueDate), "05.07.2026");
 });
 
+test("one salary Excel feeds the Maaş Gideri, Ana+BES and Kalan tabs", () => {
+  const sample = [
+    [
+      "Çalışan",
+      "Kayıt İsmi",
+      "Hak Ediş Tarihi",
+      "Toplam Tutar",
+      "Ödeneceği Tarih",
+      "Ana Maaş Ödeme Tarihi",
+      "Ana Maaş Ödeme Hesabı",
+      "Ana Maaş Ödeme Tutarı",
+      "BES Ödeme Tarihi",
+      "BES Ödeme Hesabı",
+      "BES Ödeme Tutarı",
+      "Kalan Maaş Ödeme Tarihi",
+      "Kalan Maaş Ödeme Hesabı",
+      "Kalan Maaş Ödeme Tutarı",
+    ].join("\t"),
+    [
+      "Emre Demirhan",
+      "2026 Mayıs maaşı",
+      "31.05.2026",
+      "90.000,00",
+      "05.06.2026",
+      "05.06.2026",
+      "EV TL",
+      "50.000,00",
+      "10.06.2026",
+      "BES TL",
+      "10.000,00",
+      "20.06.2026",
+      "GARANTİ TL",
+      "30.000,00",
+    ].join("\t"),
+  ].join("\n");
+
+  const [salary] = getSalaryRecords(sample);
+  assert.equal(salary.amount, "90.000,00");
+  assert.equal(salary.category, "maaş");
+  assert.equal(formatDateTR(salary.entitlementDate), "31.05.2026");
+  assert.equal(formatDateTR(salary.dueDate), "05.06.2026");
+
+  const payments = getSalaryPaymentRecords(sample);
+  assert.equal(payments.length, 3);
+  payments.forEach((payment) => {
+    assert.equal(payment.employee, salary.employee);
+    assert.equal(payment.salaryTitle, salary.title);
+  });
+});
+
+test("parseTable flags salary rows but not regular expenses", () => {
+  const [salary] = parseTable(
+    [
+      "Çalışan\tKayıt İsmi\tHak Ediş Tarihi\tToplam Tutar\tÖdeneceği Tarih",
+      "Emre Demirhan\t2026 Haziran maaşı\t30.06.2026\t120.000,00\t05.07.2026",
+    ].join("\n"),
+  );
+  assert.equal(salary.isSalaryRow, true);
+  assert.equal(salary.brand, "");
+
+  const [regular] = parseTable(
+    ["Çalışan\tKayıt İsmi\tTutar", "Emre Demirhan\tTaksi\t500,00"].join("\n"),
+  );
+  assert.equal(regular.isSalaryRow, false);
+});
+
 test("getSalaryRecords ignores regular expense rows without salary dates", () => {
   const records = getSalaryRecords(
     "YASİN ZENGİN\tHALEON\t2.250,00\tHALEON VOLTAREN PPT SUNUM 9 SYF",

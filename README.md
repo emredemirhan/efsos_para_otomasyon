@@ -116,7 +116,7 @@ Panel üç akışta çalışır; veri tüm akışlar için aynı `localStorage` 
 
 - **Gider akışı** (`flow: "expense"`): Desteklenen Paraşüt sayfalarında gider paneli ve `Ana Gideri Doldur` görünür; gerekirse otomatik olarak yeni gider formuna (`/fis-faturalar/yeni`) geçer.
 - **Ödeme akışı** (`flow: "payment"`): Tedarikçiler listesi (`/tedarikciler`), tedarikçi detayı (`/tedarikciler/{id}`) ve gider/fiş detayı (`/fis-faturalar/{id}`) sayfalarında `Ödemeyi Başlat` görünür.
-- **Maaş akışı** (`flow: "salary"`): Çalışanlar listesi (`/calisanlar`), çalışan detayı, yeni maaş/prim formu ve maaş detay sayfasında üç sekmeli çalışır: `Gider`, `Ana+BES`, `Kalan`.
+- **Maaş akışı** (`flow: "salary"`): Çalışanlar listesi (`/calisanlar`), çalışan detayı, yeni maaş/prim formu ve maaş detay sayfasında üç sekmeli çalışır: `Maaş Gideri`, `Ana+BES`, `Kalan`. Üçü de aynı Excel'i kullanır.
 - Diğer sayfalarda popup gizlenir; veri korunur.
 
 Sayfa tespiti `src/parasut/pageDetection.js` (`flow`, `paymentStage`, `salaryStage`) ile yapılır; kalıcı aktif akış `src/panel/storage.js` içinde tutulur. Panel orkestrasyonu `src/panel/controller.js`, akış seçimi ve aksiyon görünürlüğü ise `src/panel/panelFlow.js` tarafından yönetilir.
@@ -132,8 +132,9 @@ Sayfa tespiti `src/parasut/pageDetection.js` (`flow`, `paymentStage`, `salarySta
 
 Maaş akışı da son kaydı kullanıcıya bırakır:
 
-- `Gider` sekmesinde `Maaş Gideri Oluştur` çalışanı arar/açar, `Diğer > Yeni Maaş / Prim Oluştur` ile maaş formuna gider ve kayıt ismi, hak ediş tarihi, toplam tutar, ödeneceği tarih ve gider kategorisini doldurur.
+- Önce `Maaş Gideri` sekmesiyle maaş kaydı açılır; `Ana+BES` ve `Kalan` bu kaydı arar. `Maaş Gideri Oluştur` çalışanı arar/açar, `Diğer > Yeni Maaş / Prim Oluştur` ile maaş formuna gider ve kayıt ismi, hak ediş tarihi, toplam tutar, ödeneceği tarih ve gider kategorisini doldurur.
 - Gider kategorisi Excel'den alınmaz; her zaman `maaş` olarak seçilir.
+- Üstteki normal `Gider` akışı fiş/fatura formunu doldurur ve maaş için kullanılmaz; kategorisiz maaş Excel'i yapıştırılırsa `Maaş Gideri` sekmesine yönlendirir.
 - Otomasyon Paraşüt içindeki `Kaydet` butonuna basmaz.
 - `Ana+BES` sekmesi çalışanı arar/açar, çalışanın detay sayfasındaki maaş satırını `Kayıt İsmi` ile bulur, maaş detay sayfasına gider ve sadece `Ana Maaş` ile `BES` ödeme bloklarını doldurur.
 - `Kalan` sekmesi aynı şekilde maaş kaydını `Kayıt İsmi` ile bulur ve sadece `Kalan Maaş` ödeme bloğunu doldurur.

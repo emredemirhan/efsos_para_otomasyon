@@ -146,6 +146,18 @@ const SALARY_PAYMENT_GROUPS = [
   },
 ];
 
+// Yalnızca maaş Excel'inde bulunan sütunlar. "Çalışan" tek başına yeterli
+// sayılmaz; çalışana ait normal bir gider de olabilir.
+const SALARY_ROW_KEYS = [
+  "hak_edis_tarihi",
+  "hakedis_tarihi",
+  "maas_kaydi",
+  "maas_kayit_ismi",
+  "maas_tutari",
+  "hak_edis_tutari",
+  "hakedis_tutari",
+];
+
 function pick(obj, keys) {
   for (const key of keys) {
     if (obj[key] !== undefined && String(obj[key]).trim() !== "") {
@@ -396,6 +408,8 @@ function parseRawRow(cols, headers) {
     description: title,
   });
   const salaryPayments = buildSalaryPayments(raw, title);
+  const isSalaryRow =
+    salaryPayments.length > 0 || Boolean(pick(raw, SALARY_ROW_KEYS));
 
   return {
     raw,
@@ -405,6 +419,7 @@ function parseRawRow(cols, headers) {
       title,
       brand,
       rawBrand: brand,
+      isSalaryRow,
       tag,
       issueDateText: issueDateRaw,
       dueDateText: dueDateRaw,

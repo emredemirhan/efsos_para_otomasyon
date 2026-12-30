@@ -112,11 +112,13 @@ export function clearSelectionState() {
 export function getSalaryMode() {
   const value = localStorage.getItem(STORAGE_SALARY_MODE_KEY);
 
-  return ["main-bes", "remaining"].includes(value) ? value : "main-bes";
+  return ["expense", "main-bes", "remaining"].includes(value) ? value : "expense";
 }
 
 export function setSalaryMode(mode) {
-  const safeMode = ["main-bes", "remaining"].includes(mode) ? mode : "main-bes";
+  const safeMode = ["expense", "main-bes", "remaining"].includes(mode)
+    ? mode
+    : "expense";
 
   localStorage.setItem(STORAGE_SALARY_MODE_KEY, safeMode);
 }
